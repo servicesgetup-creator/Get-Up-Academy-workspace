@@ -4,6 +4,7 @@ import LoginPage from './LoginPage'
 import WorkItemsPage from './features/work-items/WorkItemsPage'
 import EvolutionPage from './features/evolution/EvolutionPage'
 import ReportsPage from './features/reports/ReportsPage'
+import ReportsPage from './features/reports/ReportsPage'
 import SyncStatus from './components/SyncStatus'
 import { configureSync } from './lib/sync-engine'
 import { LayoutDashboard,Search,Library,GraduationCap,MessageSquare,Handshake,FolderKanban,ShieldCheck,FileText,LogOut,Menu,X,ArrowUpRight,GitBranch } from 'lucide-react'
@@ -18,6 +19,7 @@ const spaces=[
  ['quality','Tests et qualité',ShieldCheck,'Retours, anomalies et contrôles'],
  ['decisions','Rapports et décisions',FileText,'Indicateurs, bilans et décisions'],
  ['evolution','Plans et évolution',GitBranch,'Feuille de route, timeline, carte mentale et indicateurs'],
+ ['reports','Rapports',FileText,'Fiches récapitulatives et synthèses des missions et classeurs'],
  ['reports','Rapports',FileText,'Fiches récapitulatives et synthèses des missions et classeurs']
 ] as const
 export default function App(){
