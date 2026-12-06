@@ -60,26 +60,34 @@ create or replace function private.mark_workspace_reports_stale()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare
+ source_data jsonb;
  target_workbook uuid;
+ target_item uuid;
  target_row uuid;
 begin
+ source_data := case when tg_op='DELETE' then to_jsonb(old) else to_jsonb(new) end;
  if tg_table_name='workbooks' then
-   target_workbook := coalesce((to_jsonb(new)->>'id')::uuid,(to_jsonb(old)->>'id')::uuid);
+   target_workbook := (source_data->>'id')::uuid;
  elsif tg_table_name='workbook_rows' then
-   target_row := coalesce((to_jsonb(new)->>'id')::uuid,(to_jsonb(old)->>'id')::uuid);
-   select workbook_id into target_workbook from public.workbook_rows where id=target_row;
-   if target_workbook is null then target_workbook := coalesce((to_jsonb(old)->>'workbook_id')::uuid,(to_jsonb(new)->>'workbook_id')::uuid); end if;
+   target_workbook := (source_data->>'workbook_id')::uuid;
  elsif tg_table_name='workbook_cells' then
-   target_row := coalesce((to_jsonb(new)->>'row_id')::uuid,(to_jsonb(old)->>'row_id')::uuid);
+   target_row := (source_data->>'row_id')::uuid;
    select workbook_id into target_workbook from public.workbook_rows where id=target_row;
  elsif tg_table_name='workbook_columns' then
-   target_workbook := coalesce((to_jsonb(new)->>'workbook_id')::uuid,(to_jsonb(old)->>'workbook_id')::uuid);
+   target_workbook := (source_data->>'workbook_id')::uuid;
  else return null;
  end if;
  if target_workbook is not null then
+   select s.work_item_id into target_item
+   from public.workbooks b join public.work_item_spaces s on s.id=b.work_item_space_id
+   where b.id=target_workbook;
    update public.workspace_reports r set status='stale'
    where r.is_auto_refresh=true and r.status<>'stale'
-   and exists(select 1 from public.workspace_report_sources s where s.report_id=r.id and s.workbook_id=target_workbook);
+   and exists(
+     select 1 from public.workspace_report_sources s
+     where s.report_id=r.id
+       and (s.workbook_id=target_workbook or (target_item is not null and s.work_item_id=target_item))
+   );
  end if;
  if tg_op='DELETE' then return old; else return new; end if;
 end;
