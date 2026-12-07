@@ -4,11 +4,13 @@ import LoginPage from './LoginPage'
 import WorkItemsPage from './features/work-items/WorkItemsPage'
 import EvolutionPage from './features/evolution/EvolutionPage'
 import ReportsPage from './features/reports/ReportsPage'
+import ProjectsPage from './features/projects/ProjectsPage'
 import SyncStatus from './components/SyncStatus'
 import { configureSync } from './lib/sync-engine'
-import { LayoutDashboard,Search,Library,GraduationCap,MessageSquare,Handshake,FolderKanban,ShieldCheck,FileText,LogOut,Menu,X,ArrowUpRight,GitBranch } from 'lucide-react'
+import { LayoutDashboard,Search,Library,GraduationCap,MessageSquare,Handshake,FolderKanban,ShieldCheck,FileText,LogOut,Menu,X,ArrowUpRight,GitBranch,FolderTree } from 'lucide-react'
 if(supabase)configureSync(supabase)
 const spaces=[
+ ['projects','Projets',FolderTree,'Les cinq projets de l’Académie, leurs sous-projets et missions'],
  ['research','Recherche et études',Search,'Études de marché, besoins, concurrence et rapports'],
  ['library','Bibliothèque de connaissances',Library,'Livres, auteurs, ressources et références vérifiées'],
  ['programs','Programmes éducatifs',GraduationCap,'Parcours, modules, leçons et évaluations'],
@@ -37,7 +39,7 @@ export default function App(){
    <div className="sidefoot"><span>Ensemble, construisons le savoir.</span><button onClick={()=>void logout()}><LogOut/>Se déconnecter</button></div>
   </aside>
   <main><header><button className="hamb" onClick={()=>setMobile(true)}><Menu/></button><div className="breadcrumb">Get-Up Academy <span>/</span> {current?.[1]??'Vue générale'}</div><div className="header-right"><SyncStatus/><div className="identity"><b>{user.split('@')[0]}</b><small>{role==='admin'?'Administrateur':'Collaborateur'}</small></div></div></header>
-   <section className="content">{section==='overview'?<div className="overview-page"><div className="heading"><div><small className="eyebrow">TABLEAU DE BORD</small><h1>Bonjour et bienvenue.</h1><p>Un espace pour faire avancer les recherches et construire concrètement Get-Up Academy.</p></div></div><div className="section-title"><h2>Les espaces de travail</h2><p>Chaque espace regroupe ses missions et ses outils métier.</p></div><div className="spaces">{spaces.map(([key,name,Icon,description],index)=><button className="space" key={key} onClick={()=>setSection(key)}><span className={'space-icon c'+(index%3)}><Icon/></span><span><b>{name}</b><small>{description}</small></span><ArrowUpRight/></button>)}</div><div className="overview-work"><WorkItemsPage client={supabase}/></div></div>:section==='evolution'?<EvolutionPage client={supabase}/>:section==='reports'?<ReportsPage client={supabase}/>:<WorkItemsPage client={supabase} moduleKey={section} moduleName={current?.[1]}/>}</section>
+   <section className="content">{section==='projects'?<ProjectsPage client={supabase}/>:section==='overview'?<div className="overview-page"><div className="heading"><div><small className="eyebrow">TABLEAU DE BORD</small><h1>Bonjour et bienvenue.</h1><p>Un espace pour faire avancer les recherches et construire concrètement Get-Up Academy.</p></div></div><div className="section-title"><h2>Les espaces de travail</h2><p>Chaque espace regroupe ses missions et ses outils métier.</p></div><div className="spaces">{spaces.map(([key,name,Icon,description],index)=><button className="space" key={key} onClick={()=>setSection(key)}><span className={'space-icon c'+(index%3)}><Icon/></span><span><b>{name}</b><small>{description}</small></span><ArrowUpRight/></button>)}</div><div className="overview-work"><WorkItemsPage client={supabase}/></div></div>:section==='evolution'?<EvolutionPage client={supabase}/>:section==='reports'?<ReportsPage client={supabase}/>:<WorkItemsPage client={supabase} moduleKey={section} moduleName={current?.[1]}/>}</section>
    <footer>GET-UP WORKSPACE <i>•</i> Un espace pour apprendre, structurer et construire.</footer>
   </main>{error&&<button className="toast" onClick={()=>setError('')}>{error} ×</button>}
  </div>
